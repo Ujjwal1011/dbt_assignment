@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Cleaned, item-level order events from the raw order stream."
+    columns:
+      - name: event_id
+        description: "Unique identifier for the raw order event."
+        tests:
+          - unique
+          - not_null
+      - name: event_type
+        description: "Type of customer event captured in the order stream."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [order_placed, order_cancelled, add_to_cart, checkout, page_view]
+      - name: payment_status
+        description: "Normalized payment status for the order event."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [success, failed, pending]
+      - name: currency_code
+        description: "ISO-style currency code used for the order transaction."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [INR, USD, GBP, AED, EUR]
+          - valid_currency
+      - name: quantity
+        description: "Number of units ordered for this order line."
+        tests:
+          - not_null
+      - name: customer_id
+        description: "Customer identifier, masked outside production targets."
+        tests:
+          - not_null
+      - name: product_id
+        description: "Product identifier for the item purchased or interacted with."
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: net_amount
+        description: "Line-level amount after applying valid discounts."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1000000
+      - name: email
+        description: "Customer email address, masked outside production targets."
+        tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: '^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$'
+
+  - name: stg_products
+    description: "Latest cleaned record for each product."
+    tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "list_price >= cost_price"
+    columns:
+      - name: product_id
+        description: "Unique product identifier from the raw product feed."
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: "Cleaned display name for the product."
+      - name: category
+        description: "Standardized top-level product category."
+      - name: list_price
+        description: "Current listed selling price for the product."
+      - name: cost_price
+        description: "Current product cost used for margin calculations."
+      - name: margin_pct
+        description: "Calculated product margin percentage based on list price and cost price."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100

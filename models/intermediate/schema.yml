@@ -1,0 +1,100 @@
+version: 2
+
+models:
+  - name: int_orders_enriched
+    description: "Order-placed lines enriched with product attributes for downstream marts."
+    columns:
+      - name: event_id
+        description: "Source event identifier for the order event."
+      - name: event_type
+        description: "Filtered event type; this model keeps order_placed events."
+      - name: occurred_at
+        description: "Timestamp when the source event occurred."
+      - name: customer_id
+        description: "Customer identifier from staging."
+      - name: customer_name
+        description: "Customer display name from staging."
+      - name: email
+        description: "Customer email address from staging."
+      - name: phone
+        description: "Customer phone number from staging."
+      - name: customer_tier
+        description: "Customer tier from staging."
+      - name: city
+        description: "Customer city from staging."
+      - name: country_code
+        description: "Customer country code from staging."
+      - name: order_id
+        description: "Business order identifier."
+      - name: channel
+        description: "Normalized order channel code."
+      - name: order_date
+        description: "Date the order was placed."
+      - name: currency_code
+        description: "Currency code for the order."
+      - name: order_total
+        description: "Source order total amount."
+      - name: product_id
+        description: "Product identifier on the order line."
+      - name: quantity
+        description: "Quantity ordered on the line."
+      - name: unit_price
+        description: "Unit selling price for the order line."
+      - name: discount_pct
+        description: "Discount percentage after staging cap logic."
+      - name: payment_method
+        description: "Normalized payment method."
+      - name: payment_status
+        description: "Normalized payment status."
+      - name: gross_amount
+        description: "Line amount before discount."
+      - name: net_amount
+        description: "Line amount after discount."
+      - name: _loaded_at
+        description: "Timestamp when the raw order record was loaded."
+      - name: _source
+        description: "Source label assigned in staging."
+      - name: product_name
+        description: "Product display name joined from stg_products."
+      - name: category
+        description: "Product category joined from stg_products."
+      - name: sub_category
+        description: "Product sub-category joined from stg_products."
+      - name: brand
+        description: "Product brand joined from stg_products."
+      - name: margin_pct
+        description: "Product margin percentage joined from stg_products."
+      - name: is_low_stock
+        description: "Flag showing whether product stock is low."
+      - name: is_discounted
+        description: "Flag showing whether the line has a positive discount."
+
+  - name: int_customer_summary
+    description: "Customer-level successful order and revenue aggregates."
+    columns:
+      - name: customer_id
+        description: "Customer identifier for the summary row."
+      - name: customer_name
+        description: "Customer display name for the summary row."
+      - name: email
+        description: "Customer email address for the summary row."
+      - name: phone
+        description: "Customer phone number for the summary row."
+      - name: customer_tier
+        description: "Customer tier used for segmentation context."
+      - name: city
+        description: "Customer city."
+      - name: country_code
+        description: "Customer country code."
+      - name: total_orders
+        description: "Count of successful order lines for the customer."
+      - name: total_gross_revenue
+        description: "Total gross revenue before discounts for the customer."
+      - name: total_net_revenue
+        description: "Total net revenue after discounts for the customer."
+      - name: avg_order_value
+        description: "Average net revenue per successful order line."
+      - name: days_since_last_order
+        description: "Days since the customer's latest successful order."
+      - name: customer_segment
+        description: "Customer segment assigned from successful order count."
